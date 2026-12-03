@@ -8,30 +8,25 @@ ErrorDocument 410 /404.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # Every rule below sends visitors and Google straight to https://www.wagfa.asn.au in ONE 301 hop,
-  # keeping the path and query string. Old WordPress addresses are handled first so they don't take two hops.
+  # Rule order: (1) old WordPress pages go straight to their new https://www page in ONE 301 hop;
+  # (2) everything else is moved to https://www.wagfa.asn.au (path and query kept);
+  # (3) WordPress system addresses then answer 410 Gone on the final https://www address.
 
-  # --- Old WordPress system addresses: 410 Gone (tells Google to drop them quickly) ---
-  RewriteRule ^(wp-admin|wp-content|wp-includes|wp-json)(/.*)?$ - [G,L]
-  RewriteRule ^(wp-[\w.-]*\.php|xmlrpc\.php)$ - [G,L]
-  RewriteRule ^(feed|comments/feed|slider|author|tag|events/test-event)(/.*)?$ - [G,L]
-  RewriteRule ^(.+/)?feed/?$ - [G,L]
-  RewriteRule ^(member-clubs-login|members-login|member-login|members|login)(/.*)?$ - [G,L]
-  # WordPress query links on the home page (?p=12, ?page_id=3, ?s=fish, ?cat=2 ...)
-  RewriteCond %{QUERY_STRING} (^|&)(p|page_id|cat|s|m|attachment_id|author|feed)= [NC]
-  RewriteRule ^(index\.php)?$ - [G,L]
-
-  # --- Old WordPress pages -> matching new pages (301) ---
-  RewriteRule ^(about|aboutwagfa)/?$ https://www.wagfa.asn.au/about.html [R=301,L]
+  # --- (1) Old WordPress pages -> matching new pages (301) ---
+  # HostAway runs Apache with MultiViews, which quietly turns /about/ into about.html/ before these rules see it,
+  # so old addresses whose name matches a new .html page are matched on the raw request line (THE_REQUEST).
+  RewriteCond %{THE_REQUEST} ^\S+\s/(about|aboutwagfa)/?[\s?]
+  RewriteRule ^ https://www.wagfa.asn.au/about.html [R=301,L]
+  RewriteCond %{THE_REQUEST} ^\S+\s/(records|wagfa-records|gfaa-australian-records)/?[\s?]
+  RewriteRule ^ https://www.wagfa.asn.au/records.html [R=301,L]
+  RewriteCond %{THE_REQUEST} ^\S+\s/(member-clubs|clubs(/[\w-]+)?)/?[\s?]
+  RewriteRule ^ https://www.wagfa.asn.au/clubs.html [R=301,L]
   RewriteRule ^aboutwagfa/management-committee/?$ https://www.wagfa.asn.au/about.html#committee [R=301,NE,L]
   RewriteRule ^aboutwagfa/constitution/?$ https://www.wagfa.asn.au/about.html#governance [R=301,NE,L]
   RewriteRule ^aboutwagfa/contacts/?$ https://www.wagfa.asn.au/clubs.html [R=301,L]
   RewriteRule ^aboutwagfa/feedback/?$ https://www.wagfa.asn.au/contact.html [R=301,L]
   RewriteRule ^(news|aboutwagfa/news|category/news)/?$ https://www.wagfa.asn.au/news.html [R=301,L]
   RewriteRule ^news/new-wagfa-website/?$ https://www.wagfa.asn.au/news/welcome-to-the-new-wagfa-website.html [R=301,L]
-  RewriteRule ^member-clubs/?$ https://www.wagfa.asn.au/clubs.html [R=301,L]
-  RewriteRule ^clubs/[\w-]+/?$ https://www.wagfa.asn.au/clubs.html [R=301,L]
-  RewriteRule ^(records|wagfa-records|gfaa-australian-records)/?$ https://www.wagfa.asn.au/records.html [R=301,L]
   RewriteRule ^mens-records/?$ https://www.wagfa.asn.au/records.html?category=Male [R=301,L]
   RewriteRule ^womens-records/?$ https://www.wagfa.asn.au/records.html?category=Female [R=301,L]
   RewriteRule ^submitting-records/?$ https://www.wagfa.asn.au/submit-a-record.html [R=301,L]
@@ -41,16 +36,27 @@ ErrorDocument 410 /404.html
   RewriteRule ^historical-documentation/?$ https://www.wagfa.asn.au/resources.html#historical [R=301,NE,L]
   RewriteRule ^tagging/?$ https://www.wagfa.asn.au/tag-and-release.html [R=301,L]
   RewriteRule ^(courses|lessons)(/.*)?$ https://www.wagfa.asn.au/weigh-master.html [R=301,L]
+  RewriteCond %{REQUEST_URI} !^/events/test-event
   RewriteRule ^(events|category/events)(/[\w-]*)?/?$ https://www.wagfa.asn.au/tournaments.html [R=301,L]
-  # Anything else that doesn't exist (old news posts, /newsletter/ ...) falls through to the 404 page.
 
-  # --- One address for the whole site: https://www.wagfa.asn.au ---
+  # --- (2) One address for the whole site: https://www.wagfa.asn.au ---
   RewriteCond %{HTTP_HOST} !^www\.wagfa\.asn\.au$ [NC]
   RewriteRule ^ https://www.wagfa.asn.au%{REQUEST_URI} [R=301,L,NE]
   # Plain http -> https. (X-Forwarded-Proto covers hosts that handle SSL in front of Apache, so there's no loop.)
   RewriteCond %{HTTPS} !=on
   RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
   RewriteRule ^ https://www.wagfa.asn.au%{REQUEST_URI} [R=301,L,NE]
+
+  # --- (3) Old WordPress system addresses: 410 Gone (tells Google to drop them quickly) ---
+  RewriteRule ^(wp-admin|wp-content|wp-includes|wp-json)(/.*)?$ - [G,L]
+  RewriteRule ^(wp-[\w.-]*\.php|xmlrpc\.php)$ - [G,L]
+  RewriteRule ^(feed|comments/feed|slider|author|tag|events/test-event)(/.*)?$ - [G,L]
+  RewriteRule ^(.+/)?feed/?$ - [G,L]
+  RewriteRule ^(member-clubs-login|members-login|member-login|members|login)(/.*)?$ - [G,L]
+  # WordPress query links on the home page (?p=12, ?page_id=3, ?s=fish, ?cat=2 ...)
+  RewriteCond %{QUERY_STRING} (^|&)(p|page_id|cat|s|m|attachment_id|author|feed)= [NC]
+  RewriteRule ^(index\.php)?$ - [G,L]
+  # Anything else that doesn't exist (old news posts, /newsletter/ ...) gets the 404 page.
 </IfModule>
 
 <IfModule mod_expires.c>
