@@ -24,7 +24,7 @@ jobs:
     env:
       # The HostAway upload runs only once the FTP secrets are added in GitHub
       # (Settings -> Secrets and variables -> Actions): WAGFA_FTP_SERVER, WAGFA_FTP_USER, WAGFA_FTP_PASSWORD,
-      # and optionally WAGFA_FTP_DIR (default public_html/) and WAGFA_FTP_PROTOCOL (default ftp: HostAway's FTP server does not offer FTPS).
+      # and optionally WAGFA_FTP_DIR (default htdocs/, HostAway's web root) and WAGFA_FTP_PROTOCOL (default ftp: HostAway's FTP server does not offer FTPS).
       HAS_FTP: ${{ secrets.WAGFA_FTP_SERVER != '' }}
     steps:
       - uses: actions/checkout@v4
@@ -47,7 +47,7 @@ jobs:
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" live-site
 
       - name: Deploy live build to HostAway (wagfa.asn.au)
-        if: env.HAS_FTP == 'true'
+        if: env.HAS_FTP == 'true' && false # TEMP: re-enabled after the htdocs backup
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.WAGFA_FTP_SERVER }}
@@ -55,7 +55,7 @@ jobs:
           password: ${{ secrets.WAGFA_FTP_PASSWORD }}
           protocol: ${{ secrets.WAGFA_FTP_PROTOCOL || 'ftp' }}
           local-dir: ./site/
-          server-dir: ${{ secrets.WAGFA_FTP_DIR || 'public_html/' }}
+          server-dir: ${{ secrets.WAGFA_FTP_DIR || 'htdocs/' }}
 
       - name: Build (noindex preview)
         run: node build.mjs --noindex

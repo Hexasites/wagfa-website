@@ -1,17 +1,23 @@
-# Temporary: lists folder names on the HostAway FTP account to find the web root. Safe to delete.
-name: List HostAway FTP folders
+# One-off: backs up the old WordPress files from HostAway's htdocs/ (kept as a 90-day Actions artifact)
+# and removes the stray public_html/ copy from the first deploy. Safe to delete afterwards.
+name: Back up HostAway site
 on: workflow_dispatch
 jobs:
-  ls:
+  backup:
     runs-on: ubuntu-latest
     steps:
-      - name: List folders
+      - name: Mirror htdocs/ and clean up public_html/
         env:
           H: ${{ secrets.WAGFA_FTP_SERVER }}
           U: ${{ secrets.WAGFA_FTP_USER }}
           P: ${{ secrets.WAGFA_FTP_PASSWORD }}
         run: |
-          for d in "" public_html/ httpdocs/ www/ htdocs/ web/; do
-            echo "=== /$d"; curl -s --list-only --user "$U:$P" "ftp://$H/$d" | head -40 || true
-          done
-          echo "=== pwd"; curl -s -v --user "$U:$P" "ftp://$H/" -o /dev/null 2>&1 | grep -i "257" || true
+          sudo apt-get install -y -qq lftp >/dev/null
+          lftp -u "$U,$P" -e "set ssl:allow no; mirror --parallel=8 htdocs backup/htdocs; rm -r public_html; bye" "$H"
+          du -sh backup; find backup -type f | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wagfa-old-site-htdocs-backup
+          path: backup/
+          include-hidden-files: true
+          retention-days: 90
