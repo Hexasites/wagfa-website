@@ -97,7 +97,7 @@ function loadData() {
   const events = readJSON('events.json').map((e) => ({ ...e, promo: mediaPath(e.promo, /^assets\/img\//), end: e.end || e.start }));
   const upcoming = events.filter((e) => parseISO(e.end) >= TODAY).sort((a, b) => a.start.localeCompare(b.start));
   const past = events.filter((e) => parseISO(e.end) < TODAY).sort((a, b) => b.start.localeCompare(a.start));
-  const news = readJSON('news.json').sort((a, b) => b.date.localeCompare(a.date));
+  const news = readJSON('news.json').map((n) => ({ ...n, photo: mediaPath(n.photo, /^assets\/img\//) })).sort((a, b) => b.date.localeCompare(a.date));
   const documents = readJSON('documents.json').map((d) => {
     d = { ...d, file: mediaPath(d.file, /^files\//) };
     const available = !d.file || d.generated || fs.existsSync(path.join(SRC, 'files', d.file));
@@ -120,6 +120,11 @@ function loadData() {
 
 const img = (ctx, name, alt, { cls = '', sizes = '100vw', eager = false, pos = '' } = {}) =>
   `<img class="${cls}" src="${ctx.root}assets/img/${name}-1920.jpg" srcset="${ctx.root}assets/img/${name}-960.jpg 960w, ${ctx.root}assets/img/${name}-1920.jpg 1920w" sizes="${sizes}" alt="${esc(alt)}"${eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}${pos ? ` style="object-position:${pos}"` : ''}>`;
+
+// A news post's own uploaded photo (src/assets/img/news) if it has one, otherwise its stock site photo.
+const newsImg = (ctx, n, opts = {}) => (n.photo
+  ? `<img class="${opts.cls || ''}" src="${ctx.root}assets/img/${esc(n.photo)}" alt="${esc(opts.alt === undefined ? n.photoAlt || '' : opts.alt)}"${opts.eager ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'}>`
+  : img(ctx, n.image, '', opts));
 
 const CAT_CLASS = (c) => 'badge--' + slugify(c);
 const angler = (r) => [r.first, r.surname].filter(Boolean).join(' ');
@@ -165,7 +170,7 @@ const components = {
     const t = (s) => esc(render(String(s), ctx)); // allows {{@stat …}} inside hero text
     const crumbs = [`<a href="${ctx.root}index.html">Home</a>`, ...(h.crumbs || []).map((c) => `<a href="${ctx.root}${c.href}">${esc(c.label)}</a>`), `<span aria-current="page">${esc(h.crumb || h.title)}</span>`];
     return `<section class="page-hero">
-  <div class="page-hero__media">${img(ctx, h.image, '', { eager: true, pos: h.position || '' })}</div>
+  <div class="page-hero__media">${h.news ? newsImg(ctx, h.news, { eager: true, alt: '' }) : img(ctx, h.image, '', { eager: true, pos: h.position || '' })}</div>
   <div class="page-hero__shade"></div>
   <div class="container page-hero__inner">
     ${h.eyebrow ? `<p class="eyebrow eyebrow--center eyebrow--light">${t(h.eyebrow)}</p>` : ''}
@@ -320,7 +325,7 @@ const components = {
 
   newsCards(ctx, limit = '99') {
     return `<div class="post-grid">${ctx.news.slice(0, +limit).map((n) => `<article class="post-card">
-  <a class="post-card__media" href="${ctx.root}news/${n.slug}.html" tabindex="-1" aria-hidden="true">${img(ctx, n.image, '', { sizes: '(min-width: 900px) 33vw, 100vw' })}</a>
+  <a class="post-card__media" href="${ctx.root}news/${n.slug}.html" tabindex="-1" aria-hidden="true">${newsImg(ctx, n, { alt: '', sizes: '(min-width: 900px) 33vw, 100vw' })}</a>
   <p class="post-card__meta"><span>${esc(n.category)}</span><span class="post-card__dots" aria-hidden="true"></span><time datetime="${n.date}">${fmtDate(n.date)}</time></p>
   <h3 class="post-card__title"><a href="${ctx.root}news/${n.slug}.html">${esc(n.title)}</a></h3>
   <p class="post-card__excerpt">${esc(n.excerpt)}</p>
@@ -458,9 +463,9 @@ function build() {
   const emitArticles = () => data.news.forEach((n) => {
     const meta = {
       title: n.title, description: n.excerpt, nav: 'about', bodyClass: 'page-article', usageLabel: 'News articles',
-      hero: { eyebrow: `${n.category} · ${fmtDate(n.date)}`, title: n.title, image: n.image, crumbs: [{ label: 'News', href: 'news.html' }], crumb: 'Article' },
+      hero: { eyebrow: `${n.category} · ${fmtDate(n.date)}`, title: n.title, image: n.image, news: n, crumbs: [{ label: 'News', href: 'news.html' }], crumb: 'Article' },
     };
-    const a = { ...n, dateText: fmtDate(n.date) };
+    const a = { ...n, dateText: fmtDate(n.date), body: String(n.body).replace(/(src|href)="\/assets\//g, '$1="../assets/') }; // CMS stores in-article photos as /assets/…
     const body = article.replace('{{{article.body}}}', () => a.body).replace(/\{\{article\.(\w+)\}\}/g, (_, k) => esc(a[k] ?? ''));
     emit(`news/${n.slug}.html`, meta, body, '../');
   });

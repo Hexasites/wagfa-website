@@ -17,6 +17,13 @@ media:
     output: clubs
     categories: [image]
     rename: safe
+  - name: news
+    label: News photos
+    icon: Image01
+    input: src/assets/img/news
+    output: /assets/img/news
+    categories: [image]
+    rename: safe
   - name: documents
     label: Documents
     icon: File01
@@ -58,6 +65,7 @@ content:
         label: Header photo
         type: select
         required: true
+        description: Used when no photo of your own is uploaded below.
         options:
           values:
             - { value: marlin-baitball, label: Marlin on a bait ball }
@@ -68,8 +76,10 @@ content:
             - { value: tuna-school, label: Tuna school }
             - { value: tuna-school-2, label: Tuna school (2) }
             - { value: tuna-tagging, label: Tagging a tuna }
+      - { name: photo, label: Your own photo (optional), type: image, options: { media: news }, description: "Replaces the header photo above. Landscape photos at least 1600 pixels wide look best; it is cropped to fit." }
+      - { name: photoAlt, label: Photo description, type: string, description: Short description of your photo for screen readers. }
       - { name: excerpt, label: Summary, type: text, required: true, description: One or two sentences shown on the news cards. }
-      - { name: body, label: Article, type: rich-text, required: true, options: { format: html } }
+      - { name: body, label: Article, type: rich-text, required: true, options: { format: html, media: news }, description: Use the image button in the toolbar to add photos inside the article. }
 
   - name: events
     label: Tournaments

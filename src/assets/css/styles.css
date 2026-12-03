@@ -849,3 +849,6 @@ a.doc__link:hover .doc__title { color: var(--blue-500); }
 
 /* Lucide (24-unit) icons shown at large decorative sizes need a lighter stroke to match the game-fishing set. */
 .card__icon:not(.icon--gf), .feature__icon:not(.icon--gf), .contact-tile__icon:not(.icon--gf), .download-groups__title .icon:not(.icon--gf), .rule-link > .icon:not(.icon--gf):first-child { stroke-width: 1.1; }
+
+/* Photos added inside a news article from the CMS */
+.article img { display: block; max-width: 100%; height: auto; margin: 1.6rem 0; border-radius: 4px; }
