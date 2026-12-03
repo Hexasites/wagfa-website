@@ -1,0 +1,17 @@
+# Temporary: lists folder names on the HostAway FTP account to find the web root. Safe to delete.
+name: List HostAway FTP folders
+on: workflow_dispatch
+jobs:
+  ls:
+    runs-on: ubuntu-latest
+    steps:
+      - name: List folders
+        env:
+          H: ${{ secrets.WAGFA_FTP_SERVER }}
+          U: ${{ secrets.WAGFA_FTP_USER }}
+          P: ${{ secrets.WAGFA_FTP_PASSWORD }}
+        run: |
+          for d in "" public_html/ httpdocs/ www/ htdocs/ web/; do
+            echo "=== /$d"; curl -s --list-only --user "$U:$P" "ftp://$H/$d" | head -40 || true
+          done
+          echo "=== pwd"; curl -s -v --user "$U:$P" "ftp://$H/" -o /dev/null 2>&1 | grep -i "257" || true
