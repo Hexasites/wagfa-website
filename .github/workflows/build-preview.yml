@@ -47,7 +47,7 @@ jobs:
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" live-site
 
       - name: Deploy live build to HostAway (wagfa.asn.au)
-        if: env.HAS_FTP == 'true' && false # TEMP: re-enabled after the htdocs backup
+        if: env.HAS_FTP == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.WAGFA_FTP_SERVER }}
