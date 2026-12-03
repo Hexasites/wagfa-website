@@ -24,7 +24,7 @@ jobs:
     env:
       # The HostAway upload runs only once the FTP secrets are added in GitHub
       # (Settings -> Secrets and variables -> Actions): WAGFA_FTP_SERVER, WAGFA_FTP_USER, WAGFA_FTP_PASSWORD,
-      # and optionally WAGFA_FTP_DIR (default public_html/) and WAGFA_FTP_PROTOCOL (ftps or ftp; default ftps).
+      # and optionally WAGFA_FTP_DIR (default public_html/) and WAGFA_FTP_PROTOCOL (default ftp: HostAway's FTP server does not offer FTPS).
       HAS_FTP: ${{ secrets.WAGFA_FTP_SERVER != '' }}
     steps:
       - uses: actions/checkout@v4
@@ -53,7 +53,7 @@ jobs:
           server: ${{ secrets.WAGFA_FTP_SERVER }}
           username: ${{ secrets.WAGFA_FTP_USER }}
           password: ${{ secrets.WAGFA_FTP_PASSWORD }}
-          protocol: ${{ secrets.WAGFA_FTP_PROTOCOL || 'ftps' }}
+          protocol: ${{ secrets.WAGFA_FTP_PROTOCOL || 'ftp' }}
           local-dir: ./site/
           server-dir: ${{ secrets.WAGFA_FTP_DIR || 'public_html/' }}
 
