@@ -1,5 +1,5 @@
 # Builds the site twice and publishes each build to its own branch:
-#   live-site    -> the public site (indexable)   -> Hostinger auto-deploys to wagfa.asn.au
+#   live-site    -> the public site (indexable)   -> also uploaded by FTP to WAGFA's HostAway hosting (wagfa.asn.au)
 #   preview-site -> noindex copy for checking     -> Hostinger auto-deploys to wagfa-preview.dahesa.com.au
 # Runs on every push to main, daily (so upcoming/past events stay current), or by hand.
 name: Build and publish site
@@ -21,6 +21,11 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      # The HostAway upload runs only once the FTP secrets are added in GitHub
+      # (Settings -> Secrets and variables -> Actions): FTP_SERVER, FTP_USERNAME, FTP_PASSWORD,
+      # and optionally FTP_DIR (default public_html/) and FTP_PROTOCOL (ftps or ftp; default ftps).
+      HAS_FTP: ${{ secrets.FTP_SERVER != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -40,6 +45,17 @@ jobs:
           git add -A
           git commit -q -m "Live build from ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" live-site
+
+      - name: Deploy live build to HostAway (wagfa.asn.au)
+        if: env.HAS_FTP == 'true'
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ${{ secrets.FTP_PROTOCOL || 'ftps' }}
+          local-dir: ./site/
+          server-dir: ${{ secrets.FTP_DIR || 'public_html/' }}
 
       - name: Build (noindex preview)
         run: node build.mjs --noindex
