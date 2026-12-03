@@ -3,35 +3,54 @@
 
 DirectoryIndex index.html index.php
 ErrorDocument 404 /404.html
+ErrorDocument 410 /404.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
-  # Serve the site over HTTPS on www.wagfa.asn.au (enable once the host has a certificate).
-  # RewriteCond %{HTTPS} off [OR]
-  # RewriteCond %{HTTP_HOST} !^www\. [NC]
-  # RewriteRule ^ https://www.wagfa.asn.au%{REQUEST_URI} [R=301,L]
+  # Every rule below sends visitors and Google straight to https://www.wagfa.asn.au in ONE 301 hop,
+  # keeping the path and query string. Old WordPress addresses are handled first so they don't take two hops.
 
-  # Old WordPress URLs -> new pages (301 permanent redirects keep search rankings and bookmarks).
-  RewriteRule ^aboutwagfa/management-committee/?$ /about.html#committee [R=301,NE,L]
-  RewriteRule ^aboutwagfa/constitution/?$ /about.html#governance [R=301,NE,L]
-  RewriteRule ^aboutwagfa/contacts/?$ /clubs.html [R=301,L]
-  RewriteRule ^aboutwagfa/?$ /about.html [R=301,L]
-  RewriteRule ^member-clubs/?$ /clubs.html [R=301,L]
-  RewriteRule ^clubs/.*$ /clubs.html [R=301,L]
-  RewriteRule ^mens-records/?$ /records.html?category=Male [R=301,L]
-  RewriteRule ^womens-records/?$ /records.html?category=Female [R=301,L]
-  RewriteRule ^records/?$ /records.html [R=301,L]
-  RewriteRule ^gfaa-australian-records/?$ /records.html [R=301,L]
-  RewriteRule ^submitting-records/?$ /submit-a-record.html [R=301,L]
-  RewriteRule ^help-files/?$ /resources.html#downloads [R=301,NE,L]
-  RewriteRule ^historical-documentation/?$ /resources.html#historical [R=301,NE,L]
-  RewriteRule ^(fish-identification|eligible-species)/?$ /resources.html#rules [R=301,NE,L]
-  RewriteRule ^(courses|lessons)/.*$ /weigh-master.html [R=301,L]
-  RewriteRule ^(category/events|events)(/.*)?$ /tournaments.html [R=301,L]
-  # Old WordPress news posts (the new article pages under /news/ are real files, so they are skipped).
-  RewriteCond %{REQUEST_FILENAME} !-f
-  RewriteRule ^(news|category/news|author)(/.*)?$ /news.html [R=301,L]
+  # --- Old WordPress system addresses: 410 Gone (tells Google to drop them quickly) ---
+  RewriteRule ^(wp-admin|wp-content|wp-includes|wp-json)(/.*)?$ - [G,L]
+  RewriteRule ^(wp-[\w.-]*\.php|xmlrpc\.php)$ - [G,L]
+  RewriteRule ^(feed|comments/feed|slider|author|tag|events/test-event)(/.*)?$ - [G,L]
+  RewriteRule ^(.+/)?feed/?$ - [G,L]
+  RewriteRule ^(member-clubs-login|members-login|member-login|members|login)(/.*)?$ - [G,L]
+  # WordPress query links on the home page (?p=12, ?page_id=3, ?s=fish, ?cat=2 ...)
+  RewriteCond %{QUERY_STRING} (^|&)(p|page_id|cat|s|m|attachment_id|author|feed)= [NC]
+  RewriteRule ^(index\.php)?$ - [G,L]
+
+  # --- Old WordPress pages -> matching new pages (301) ---
+  RewriteRule ^(about|aboutwagfa)/?$ https://www.wagfa.asn.au/about.html [R=301,L]
+  RewriteRule ^aboutwagfa/management-committee/?$ https://www.wagfa.asn.au/about.html#committee [R=301,NE,L]
+  RewriteRule ^aboutwagfa/constitution/?$ https://www.wagfa.asn.au/about.html#governance [R=301,NE,L]
+  RewriteRule ^aboutwagfa/contacts/?$ https://www.wagfa.asn.au/clubs.html [R=301,L]
+  RewriteRule ^aboutwagfa/feedback/?$ https://www.wagfa.asn.au/contact.html [R=301,L]
+  RewriteRule ^(news|aboutwagfa/news|category/news)/?$ https://www.wagfa.asn.au/news.html [R=301,L]
+  RewriteRule ^news/new-wagfa-website/?$ https://www.wagfa.asn.au/news/welcome-to-the-new-wagfa-website.html [R=301,L]
+  RewriteRule ^member-clubs/?$ https://www.wagfa.asn.au/clubs.html [R=301,L]
+  RewriteRule ^clubs/[\w-]+/?$ https://www.wagfa.asn.au/clubs.html [R=301,L]
+  RewriteRule ^(records|wagfa-records|gfaa-australian-records)/?$ https://www.wagfa.asn.au/records.html [R=301,L]
+  RewriteRule ^mens-records/?$ https://www.wagfa.asn.au/records.html?category=Male [R=301,L]
+  RewriteRule ^womens-records/?$ https://www.wagfa.asn.au/records.html?category=Female [R=301,L]
+  RewriteRule ^submitting-records/?$ https://www.wagfa.asn.au/submit-a-record.html [R=301,L]
+  RewriteRule ^(angling-rules|fish-identification|eligible-species)/?$ https://www.wagfa.asn.au/resources.html#rules [R=301,NE,L]
+  RewriteRule ^guide-to-game-fishing/?$ https://www.wagfa.asn.au/resources.html [R=301,L]
+  RewriteRule ^help-files/?$ https://www.wagfa.asn.au/resources.html#downloads [R=301,NE,L]
+  RewriteRule ^historical-documentation/?$ https://www.wagfa.asn.au/resources.html#historical [R=301,NE,L]
+  RewriteRule ^tagging/?$ https://www.wagfa.asn.au/tag-and-release.html [R=301,L]
+  RewriteRule ^(courses|lessons)(/.*)?$ https://www.wagfa.asn.au/weigh-master.html [R=301,L]
+  RewriteRule ^(events|category/events)(/[\w-]*)?/?$ https://www.wagfa.asn.au/tournaments.html [R=301,L]
+  # Anything else that doesn't exist (old news posts, /newsletter/ ...) falls through to the 404 page.
+
+  # --- One address for the whole site: https://www.wagfa.asn.au ---
+  RewriteCond %{HTTP_HOST} !^www\.wagfa\.asn\.au$ [NC]
+  RewriteRule ^ https://www.wagfa.asn.au%{REQUEST_URI} [R=301,L,NE]
+  # Plain http -> https. (X-Forwarded-Proto covers hosts that handle SSL in front of Apache, so there's no loop.)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !^https$ [NC]
+  RewriteRule ^ https://www.wagfa.asn.au%{REQUEST_URI} [R=301,L,NE]
 </IfModule>
 
 <IfModule mod_expires.c>

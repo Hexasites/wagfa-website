@@ -4,6 +4,9 @@
   const doc = document.documentElement;
   const desktop = window.matchMedia('(min-width: 1080px)');
 
+  /* Footer copyright: always the current year (the build also writes it, for no-JS visitors). */
+  document.querySelectorAll('[data-year]').forEach((el) => { el.textContent = String(new Date().getFullYear()); });
+
   /* Header: solid background once the page scrolls. */
   const header = document.querySelector('[data-header]');
   const onScroll = () => header && header.classList.toggle('is-scrolled', window.scrollY > 24);

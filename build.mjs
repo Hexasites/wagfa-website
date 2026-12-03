@@ -444,7 +444,7 @@ function build() {
     ctx.page.canonical = `${data.site.baseUrl}/${file === 'index.html' ? '' : file}`;
     ctx.page.fullTitle = meta.title ? `${meta.title} | ${data.site.short}` : `${data.site.short} | ${data.site.name}`;
     ctx.page.ogImage = `${data.site.baseUrl}/assets/img/og-image.jpg`;
-    ctx.page.robotsMeta = NOINDEX ? '<meta name="robots" content="noindex, nofollow">' : '';
+    ctx.page.robotsMeta = NOINDEX ? '<meta name="robots" content="noindex, nofollow">' : meta.noindex ? '<meta name="robots" content="noindex">' : '';
     const content = render(body, ctx);
     const hero = meta.hero ? components.pageHero(ctx) : '';
     notePhotos(meta.usageLabel || meta.title || 'Home page', hero + content);
@@ -455,6 +455,7 @@ function build() {
     html = html.replace('<!--SCRIPTS-->', extra);
     // Cache-busting: browsers keep CSS/JS for a month, so tag local CSS/JS links with a version that changes when they (or the data) change.
     html = html.replace(/(assets\/(?:css|js)\/[\w.-]+\.(?:css|js))(?=["'])/g, `$1?v=${assetVersion()}`);
+    if (meta.noindex) html = html.replace(/<link rel="canonical"[^>]*>\n?/, ''); // a page kept out of search has no canonical URL
     fs.writeFileSync(path.join(OUT, file), html.replace(/\n\s*\n\s*\n/g, '\n\n'));
     written.push(file);
   };
@@ -478,7 +479,8 @@ function build() {
       data.photoUsage = photoUsage;
     }
     const { meta, body } = parsePage(fs.readFileSync(path.join(SRC, 'pages', f), 'utf8'), f);
-    emit(f, meta, body, '');
+    // 404.html is served by Apache at any missing path, so its links must be root-absolute.
+    emit(f, meta, body, f === '404.html' ? '/' : '');
   }
   if (!data.photoUsage) emitArticles();
 
