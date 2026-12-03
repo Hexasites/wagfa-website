@@ -1,13 +1,77 @@
 {
   "note": "Committee details are updated after each Annual General Meeting.",
   "members": [
-    { "role": "President", "name": "Adam Durell", "email": "president@wagfa.asn.au" },
-    { "role": "Vice President", "name": "Levi Deboni" },
-    { "role": "Secretary", "name": "Tracy Blackwell", "email": "secretary@wagfa.asn.au" },
-    { "role": "Treasurer", "name": "Kathy Ryan", "email": "treasurer@wagfa.asn.au" },
-    { "role": "State Recorder", "name": "Mick Grasso", "email": "recorder@wagfa.asn.au" },
-    { "role": "Northern Executive Officer", "name": "Scott Sharpe", "email": "scott_sharpe@outlook.com" },
-    { "role": ["Southern Executive Officer", "Sanctioning Coordinator"], "name": "John Cramer", "email": ["jmcramer@outlook.com.au", "sanctioning@wagfa.asn.au"] },
-    { "role": "WA State Junior Tournament Coordinator", "name": "Kim de Vries", "email": "k.dv190@icloud.com" }
+    {
+      "role": [
+        "President"
+      ],
+      "name": "Adam Durell",
+      "email": [
+        "president@wagfa.asn.au"
+      ]
+    },
+    {
+      "role": [
+        "Vice President"
+      ],
+      "name": "Levi Deboni",
+      "email": []
+    },
+    {
+      "role": [
+        "Secretary"
+      ],
+      "name": "Tracy Blackwell",
+      "email": [
+        "secretary@wagfa.asn.au"
+      ]
+    },
+    {
+      "role": [
+        "Treasurer"
+      ],
+      "name": "Kathy Ryan",
+      "email": [
+        "treasurer@wagfa.asn.au"
+      ]
+    },
+    {
+      "role": [
+        "State Recorder"
+      ],
+      "name": "Mick Grasso",
+      "email": [
+        "recorder@wagfa.asn.au"
+      ]
+    },
+    {
+      "role": [
+        "Northern Executive Officer"
+      ],
+      "name": "Scott Sharpe",
+      "email": [
+        "scott_sharpe@outlook.com"
+      ]
+    },
+    {
+      "role": [
+        "Southern Executive Officer",
+        "Sanctioning Coordinator"
+      ],
+      "name": "John Cramer",
+      "email": [
+        "jmcramer@outlook.com.au",
+        "sanctioning@wagfa.asn.au"
+      ]
+    },
+    {
+      "role": [
+        "WA State Junior Tournament Coordinator"
+      ],
+      "name": "Kim de Vries",
+      "email": [
+        "k.dv190@icloud.com"
+      ]
+    }
   ]
 }

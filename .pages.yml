@@ -1,0 +1,162 @@
+# Pages CMS (https://app.pagescms.org) — the editing dashboard for the WAGFA committee.
+# Every save commits to main; the GitHub Action rebuilds the site and Hostinger deploys it.
+# Each list below names every key in its file, so nothing is dropped when an editor saves.
+
+media:
+  - name: events
+    label: Tournament artwork
+    icon: Image01
+    input: src/assets/img/events
+    output: events
+    categories: [image]
+    rename: safe
+  - name: clubs
+    label: Club logos
+    icon: Image01
+    input: src/assets/img/clubs
+    output: clubs
+    categories: [image]
+    rename: safe
+  - name: documents
+    label: Documents
+    icon: File01
+    input: src/files
+    output: files
+    categories: [document, spreadsheet]
+    rename: safe
+
+settings:
+  content:
+    merge: true # keep any keys the forms don't describe
+  commit:
+    identity: user
+    templates:
+      update: 'Update {filename} via CMS ({userName})'
+      create: 'Add {filename} via CMS ({userName})'
+      delete: 'Delete {filename} via CMS ({userName})'
+
+content:
+  - name: news
+    label: News
+    icon: News01
+    type: file
+    path: src/data/news.json
+    list: true
+    fields:
+      - { name: title, type: string, required: true }
+      - name: slug
+        type: string
+        required: true
+        description: Web address of the post, e.g. club-champs-results-2027 (lowercase, hyphens, must be unique).
+        pattern: { regex: '^[a-z0-9-]+$', message: Lowercase letters, numbers and hyphens only }
+      - { name: date, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - name: category
+        type: select
+        required: true
+        options: { values: [Association, Clubs, Records, Tournaments] }
+      - name: image
+        label: Header photo
+        type: select
+        required: true
+        options:
+          values:
+            - { value: marlin-baitball, label: Marlin on a bait ball }
+            - { value: marlin-boatside, label: Marlin boatside }
+            - { value: marlin-hooked, label: Marlin hooked up }
+            - { value: marlin-leap, label: Marlin leaping }
+            - { value: mahimahi, label: Mahi-mahi }
+            - { value: tuna-school, label: Tuna school }
+            - { value: tuna-school-2, label: Tuna school (2) }
+            - { value: tuna-tagging, label: Tagging a tuna }
+      - { name: excerpt, label: Summary, type: text, required: true, description: One or two sentences shown on the news cards. }
+      - { name: body, label: Article, type: rich-text, required: true, options: { format: html } }
+
+  - name: events
+    label: Tournaments
+    icon: Calendar03
+    type: file
+    path: src/data/events.json
+    list: true
+    fields:
+      - { name: name, type: string, required: true }
+      - { name: club, label: Host club, type: string, required: true }
+      - { name: location, type: string }
+      - { name: start, label: Start date, type: date, required: true, options: { format: yyyy-MM-dd } }
+      - { name: end, label: End date, type: date, default: "", options: { format: yyyy-MM-dd }, description: Leave empty for a one-day event. }
+      - name: status
+        type: select
+        options:
+          placeholder: Confirmed
+          values:
+            - { value: tbc, label: Dates to be confirmed }
+            - { value: cancelled, label: Cancelled }
+      - { name: dateText, label: Date wording, type: string, description: "Optional. Replaces the dates shown, e.g. Easter 2027 (dates to be announced)." }
+      - { name: url, label: Event or club link, type: string }
+      - { name: summary, type: text }
+      - { name: promo, label: Poster or artwork, type: image, options: { media: events } }
+      - { name: promoBg, label: Artwork background colour, type: string, description: "Hex colour behind the artwork, e.g. #ffffff" }
+      - { name: promoAlt, label: Artwork description, type: string, description: Short description of the artwork for screen readers. }
+
+  - name: clubs
+    label: Member clubs
+    icon: UserGroup
+    type: file
+    path: src/data/clubs.json
+    list: true
+    fields:
+      - { name: name, type: string, required: true }
+      - { name: town, type: string }
+      - { name: region, type: string }
+      - { name: coords, label: Coordinates, type: string, description: "e.g. 31°45′S 115°44′E (used to place the club on the map)" }
+      - { name: website, type: string }
+      - { name: email, type: string }
+      - { name: phone, type: string }
+      - { name: postal, label: Postal address, type: string }
+      - { name: summary, type: text }
+      - { name: logo, type: image, options: { media: clubs } }
+      - { name: logoBg, label: Logo background colour, type: string, description: "Hex colour behind the logo, e.g. #ffffff" }
+      - name: logoFit
+        label: Logo fit
+        type: select
+        options:
+          placeholder: Fit inside the panel
+          values: [{ value: cover, label: Fill the panel }]
+
+  - name: committee
+    label: Committee
+    icon: UserAccount
+    type: file
+    path: src/data/committee.json
+    fields:
+      - name: members
+        type: object
+        list: { collapsible: { collapsed: true, summary: "{fields.name}" } }
+        fields:
+          - { name: name, type: string, required: true }
+          - { name: role, type: string, list: true, required: true }
+          - { name: email, type: string, list: true }
+      - { name: note, type: string }
+
+  - name: documents
+    label: Downloads
+    icon: Folder01
+    type: file
+    path: src/data/documents.json
+    list: true
+    fields:
+      - { name: title, type: string, required: true }
+      - { name: description, type: text }
+      - name: group
+        label: Section
+        type: select
+        required: true
+        options:
+          values:
+            - { value: records, label: Records }
+            - { value: tournaments, label: Tournaments }
+            - { value: governance, label: Governance }
+            - { value: history, label: History }
+      - { name: type, type: select, required: true, options: { values: [PDF, XLSX, CSV, Web] } }
+      - { name: file, type: file, options: { media: documents }, description: Upload a file, or use the link field for a web page. }
+      - { name: url, label: Link, type: string }
+      - { name: generated, type: boolean, hidden: true }

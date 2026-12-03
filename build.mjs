@@ -84,6 +84,9 @@ function sprite(html, icons) {
 let warnings = [];
 const warn = (m) => { if (!warnings.includes(m)) warnings.push(m); };
 
+// Paths saved by the CMS may carry a leading slash or folder prefix; keep only the part the templates expect.
+const mediaPath = (v, prefix) => (v ? String(v).replace(/^\/+/, '').replace(prefix, '') : v);
+
 function loadData() {
   const site = readJSON('site.json');
   const records = readJSON('records.json');
@@ -91,18 +94,19 @@ function loadData() {
     species: records.species[r[0]], category: records.categories[r[1]], environment: records.environments[r[2]],
     line: r[3], first: r[4], surname: r[5], weight: r[6], location: r[7], date: r[8],
   }));
-  const events = readJSON('events.json').map((e) => ({ ...e, end: e.end || e.start }));
+  const events = readJSON('events.json').map((e) => ({ ...e, promo: mediaPath(e.promo, /^assets\/img\//), end: e.end || e.start }));
   const upcoming = events.filter((e) => parseISO(e.end) >= TODAY).sort((a, b) => a.start.localeCompare(b.start));
   const past = events.filter((e) => parseISO(e.end) < TODAY).sort((a, b) => b.start.localeCompare(a.start));
   const news = readJSON('news.json').sort((a, b) => b.date.localeCompare(a.date));
   const documents = readJSON('documents.json').map((d) => {
+    d = { ...d, file: mediaPath(d.file, /^files\//) };
     const available = !d.file || d.generated || fs.existsSync(path.join(SRC, 'files', d.file));
     if (!available) warn(`Document not yet uploaded: src/files/${d.file}  (${d.title})`);
     return { ...d, available };
   });
   return {
     site, records, rows, events, upcoming, past, news, documents,
-    clubs: readJSON('clubs.json'), committee: readJSON('committee.json'), photos: readJSON('photos.json'),
+    clubs: readJSON('clubs.json').map((c) => ({ ...c, logo: mediaPath(c.logo, /^assets\/img\//) })), committee: readJSON('committee.json'), photos: readJSON('photos.json'),
     stats: {
       clubs: readJSON('clubs.json').length,
       records: rows.length,
