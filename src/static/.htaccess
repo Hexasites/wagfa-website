@@ -1,6 +1,7 @@
 # WAGFA website — Apache configuration (cPanel and most shared hosting).
 # Copied to the site root by build.mjs. Ignored by hosts that are not Apache.
 
+DirectoryIndex index.html index.php
 ErrorDocument 404 /404.html
 
 <IfModule mod_rewrite.c>

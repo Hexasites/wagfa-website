@@ -23,9 +23,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       # The HostAway upload runs only once the FTP secrets are added in GitHub
-      # (Settings -> Secrets and variables -> Actions): FTP_SERVER, FTP_USERNAME, FTP_PASSWORD,
-      # and optionally FTP_DIR (default public_html/) and FTP_PROTOCOL (ftps or ftp; default ftps).
-      HAS_FTP: ${{ secrets.FTP_SERVER != '' }}
+      # (Settings -> Secrets and variables -> Actions): WAGFA_FTP_SERVER, WAGFA_FTP_USER, WAGFA_FTP_PASSWORD,
+      # and optionally WAGFA_FTP_DIR (default public_html/) and WAGFA_FTP_PROTOCOL (ftps or ftp; default ftps).
+      HAS_FTP: ${{ secrets.WAGFA_FTP_SERVER != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -50,12 +50,12 @@ jobs:
         if: env.HAS_FTP == 'true'
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
-          username: ${{ secrets.FTP_USERNAME }}
-          password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ${{ secrets.FTP_PROTOCOL || 'ftps' }}
+          server: ${{ secrets.WAGFA_FTP_SERVER }}
+          username: ${{ secrets.WAGFA_FTP_USER }}
+          password: ${{ secrets.WAGFA_FTP_PASSWORD }}
+          protocol: ${{ secrets.WAGFA_FTP_PROTOCOL || 'ftps' }}
           local-dir: ./site/
-          server-dir: ${{ secrets.FTP_DIR || 'public_html/' }}
+          server-dir: ${{ secrets.WAGFA_FTP_DIR || 'public_html/' }}
 
       - name: Build (noindex preview)
         run: node build.mjs --noindex
