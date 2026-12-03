@@ -59,6 +59,11 @@ ErrorDocument 410 /404.html
   # Anything else that doesn't exist (old news posts, /newsletter/ ...) gets the 404 page.
 </IfModule>
 
+# HSTS: browsers remember to use https for a year (sent only on https responses).
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} == 'on' || %{HTTP:X-Forwarded-Proto} == 'https'"
+</IfModule>
+
 <IfModule mod_expires.c>
   ExpiresActive On
   ExpiresByType text/css "access plus 1 month"
