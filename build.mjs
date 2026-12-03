@@ -328,11 +328,13 @@ const components = {
   },
 
   committee(ctx) {
+    const list = (v) => (v ? [].concat(v) : []);
+    const initials = (n) => { const w = n.trim().split(/\s+/); return (w[0][0] + (w.length > 1 ? w[w.length - 1][0] : '')).toUpperCase(); };
     return `<ul class="team">${ctx.committee.members.map((m) => `<li class="team-card">
-  <div class="team-card__portrait" aria-hidden="true"><span>${esc(m.name.split(' ').map((p) => p[0]).join('').slice(0, 2))}</span><img class="team-card__mark" src="${ctx.root}assets/img/wagfa-logo-white.svg" alt="" loading="lazy" decoding="async"></div>
+  <div class="team-card__portrait" aria-hidden="true"><span>${esc(initials(m.name))}</span><img class="team-card__mark" src="${ctx.root}assets/img/wagfa-logo-white.svg" alt="" loading="lazy" decoding="async"></div>
   <h3 class="team-card__name">${esc(m.name)}</h3>
-  <p class="team-card__role">${esc(m.role)}</p>
-  ${m.email ? `<a class="team-card__email" href="mailto:${esc(m.email)}">${esc(m.email).replace('@', '<wbr>@')}</a>` : ''}
+  <p class="team-card__role">${list(m.role).map(esc).join('<br>')}</p>
+  ${list(m.email).map((e) => `<a class="team-card__email" href="mailto:${esc(e)}">${esc(e).replace('@', '<wbr>@')}</a>`).join('')}
 </li>`).join('')}</ul>
 <p class="fine-print">${esc(ctx.committee.note)}</p>`;
   },

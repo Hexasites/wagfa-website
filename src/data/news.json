@@ -1,5 +1,14 @@
 [
   {
+    "slug": "welcome-the-2026-wagfa-team",
+    "date": "2026-12-03",
+    "category": "Association",
+    "title": "Welcome to the 2026 WAGFA team",
+    "image": "marlin-boatside",
+    "excerpt": "Meet the committee and officers looking after game fishing in Western Australia this season, from records and sanctioning to our junior anglers.",
+    "body": "<p class=\"lead\">WAGFA welcomes the team working for Western Australian game fishing in 2026. Thank you to everyone giving their time to support our member clubs and anglers this season.</p><h2>Management Committee and officers</h2><ul><li><strong>President:</strong> Adam Durell</li><li><strong>Vice President:</strong> Levi Deboni</li><li><strong>Secretary:</strong> Tracy Blackwell</li><li><strong>Treasurer:</strong> Kathy Ryan</li><li><strong>State Recorder:</strong> Mick Grasso</li><li><strong>Northern Executive Officer:</strong> Scott Sharpe</li><li><strong>Southern Executive Officer:</strong> John Cramer</li><li><strong>Sanctioning Coordinator:</strong> John Cramer</li><li><strong>WA State Junior Tournament Coordinator:</strong> Kim de Vries</li></ul><h2>Who to contact</h2><ul><li><strong>Record claims:</strong> the State Recorder at <a href=\"mailto:recorder@wagfa.asn.au\">recorder@wagfa.asn.au</a>.</li><li><strong>Tournament sanctioning:</strong> the Sanctioning Coordinator at <a href=\"mailto:sanctioning@wagfa.asn.au\">sanctioning@wagfa.asn.au</a>.</li><li><strong>General enquiries and membership:</strong> the Secretary at <a href=\"mailto:secretary@wagfa.asn.au\">secretary@wagfa.asn.au</a>.</li></ul><p>Contact details for the whole team are on the <a href=\"{{root}}about.html#committee\">About page</a>.</p>"
+  },
+  {
     "slug": "welcome-ocean-reef-sea-sports-club",
     "date": "2026-11-27",
     "category": "Clubs",
@@ -24,7 +33,7 @@
     "title": "Running a tournament this season? Get it sanctioned",
     "image": "marlin-hooked",
     "excerpt": "Planning an open tournament? Apply for sanctioning before the event. It keeps your anglers' record claims eligible.",
-    "body": "<p class=\"lead\">With the season under way, WAGFA reminds member clubs planning open tournaments to apply for sanctioning before the event.</p><h2>Why sanctioning matters</h2><p>Sanctioning confirms a tournament meets the requirements set out in WAGFA's Tournament Sanctioning Pack. It also protects your anglers' record claims: the Game Fishing Association of Australia does not accept record applications generated from within a non-sanctioned tournament, other than an internal club competition.</p><h2>How to apply</h2><ol><li>Download the Tournament Sanctioning Pack from the <a href=\"{{root}}tournaments.html#sanctioning\">Tournaments page</a>. It includes an overview of the requirements, a request form and a report form.</li><li>Complete the request form (the spreadsheet version is recommended) and send it to the WAGFA Secretary ahead of your event.</li><li>After the event, complete and return the tournament report form.</li></ol><p>Questions? Contact the Secretary at <a href=\"mailto:secretary@wagfa.asn.au\">secretary@wagfa.asn.au</a>.</p>"
+    "body": "<p class=\"lead\">With the season under way, WAGFA reminds member clubs planning open tournaments to apply for sanctioning before the event.</p><h2>Why sanctioning matters</h2><p>Sanctioning confirms a tournament meets the requirements set out in WAGFA's Tournament Sanctioning Pack. It also protects your anglers' record claims: the Game Fishing Association of Australia does not accept record applications generated from within a non-sanctioned tournament, other than an internal club competition.</p><h2>How to apply</h2><ol><li>Download the Tournament Sanctioning Pack from the <a href=\"{{root}}tournaments.html#sanctioning\">Tournaments page</a>. It includes an overview of the requirements, a request form and a report form.</li><li>Complete the request form (the spreadsheet version is recommended) and send it to the WAGFA Sanctioning Coordinator ahead of your event.</li><li>After the event, complete and return the tournament report form.</li></ol><p>Questions? Contact the Sanctioning Coordinator at <a href=\"mailto:sanctioning@wagfa.asn.au\">sanctioning@wagfa.asn.au</a>.</p>"
   },
   {
     "slug": "wa-state-records-updated-may-2026",
