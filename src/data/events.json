@@ -81,6 +81,14 @@
     "promoAlt": "WA Open 2027 Jurien Bay logo"
   },
   {
+    "name": "Broome Billfish Classic",
+    "club": "Broome Fishing Club",
+    "location": "Broome",
+    "start": "2027-07-29",
+    "end": "2027-08-01",
+    "url": "https://broomefishingclub.com/"
+  },
+  {
     "name": "Dampier Classic",
     "club": "King Bay Game Fishing Club",
     "location": "Dampier",
@@ -93,6 +101,14 @@
     "promo": "events/dampier-classic.jpg",
     "promoBg": "#ffffff",
     "promoAlt": "Dampier Classic logo, King Bay Game Fishing Club"
+  },
+  {
+    "name": "Broome Marlin Cup",
+    "club": "Broome Fishing Club",
+    "location": "Broome",
+    "start": "2027-09-11",
+    "end": "2027-09-12",
+    "url": "https://broomefishingclub.com/"
   },
   {
     "name": "Clash in the Canyon — Presentation Night",
