@@ -123,6 +123,65 @@
     restart();
   });
 
+  /* Tournament carousel: swipe or scroll natively; arrows, dots and arrow keys page through the cards. */
+  document.querySelectorAll('[data-carousel]').forEach((carousel) => {
+    const track = carousel.querySelector('[data-carousel-track]');
+    const controls = carousel.querySelector('.carousel__controls');
+    const prev = carousel.querySelector('[data-carousel-prev]');
+    const next = carousel.querySelector('[data-carousel-next]');
+    const dotsBox = carousel.querySelector('[data-carousel-dots]');
+    const count = carousel.querySelector('[data-carousel-count]');
+    if (!track) return;
+    let cards = [], perView = 1, pages = 1, page = 0;
+    const smooth = reduceMotion ? 'auto' : 'smooth';
+    const goTo = (p) => {
+      page = Math.max(0, Math.min(pages - 1, p));
+      const card = cards[Math.min(page * perView, cards.length - 1)];
+      track.scrollTo({ left: page === pages - 1 ? track.scrollWidth : card.offsetLeft - track.offsetLeft - 6, behavior: smooth });
+    };
+    const update = () => {
+      const max = track.scrollWidth - track.clientWidth;
+      const step = cards.length > 1 ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth;
+      page = track.scrollLeft >= max - 4 ? pages - 1 : Math.round(track.scrollLeft / (step * perView));
+      prev.disabled = track.scrollLeft <= 4;
+      next.disabled = track.scrollLeft >= max - 4;
+      [...dotsBox.children].forEach((d, n) => d.setAttribute('aria-current', String(n === page)));
+      const first = Math.min(page * perView, cards.length - 1) + 1, last = Math.min(first + perView - 1, cards.length);
+      count.textContent = first === last ? `${first} of ${cards.length}` : `${first}–${last} of ${cards.length}`;
+    };
+    const setup = () => {
+      cards = [...track.children];
+      if (!cards.length) { controls.hidden = true; return; }
+      perView = Math.max(1, Math.round(track.clientWidth / cards[0].getBoundingClientRect().width));
+      pages = Math.ceil(cards.length / perView);
+      cards.forEach((c, n) => { c.setAttribute('role', 'group'); c.setAttribute('aria-roledescription', 'slide'); c.setAttribute('aria-label', `${n + 1} of ${cards.length}`); });
+      controls.hidden = cards.length <= perView;
+      dotsBox.innerHTML = '';
+      for (let n = 0; n < pages; n++) {
+        const dot = document.createElement('button');
+        dot.type = 'button'; dot.className = 'carousel__dot';
+        dot.setAttribute('aria-label', `Show tournaments, page ${n + 1} of ${pages}`);
+        dot.addEventListener('click', () => goTo(n));
+        dotsBox.appendChild(dot);
+      }
+      update();
+    };
+    prev.addEventListener('click', () => goTo(page - 1));
+    next.addEventListener('click', () => goTo(page + 1));
+    track.addEventListener('keydown', (e) => {
+      if (e.target !== track) return;
+      if (e.key === 'ArrowRight') { e.preventDefault(); goTo(page + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(page - 1); }
+      else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+      else if (e.key === 'End') { e.preventDefault(); goTo(pages - 1); }
+    });
+    let ticking = false;
+    track.addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; update(); }); } }, { passive: true });
+    let resizeTimer;
+    window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(setup, 150); });
+    setup();
+  });
+
   /* Contact form: compose an email in the visitor's mail app. */
   const form = document.querySelector('[data-mailto-form]');
   if (form) {

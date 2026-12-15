@@ -298,11 +298,12 @@ const components = {
   <div class="spotlight__dots">${list.map((r, i) => `<button type="button" class="spotlight__dot" aria-label="Show record ${i + 1} of ${list.length}" aria-controls="spot-${i}"${i === 0 ? ' aria-current="true"' : ''}></button>`).join('')}</div>
 </div>`;
   },
-  eventCards(ctx, which = 'upcoming', limit = '6') {
+  eventCards(ctx, which = 'upcoming', limit = '6', variant = '') {
     const list = (which === 'past' ? ctx.past : ctx.upcoming).slice(0, +limit);
     if (!list.length) return `<p class="empty-note">No ${which} events are listed at the moment. Check with your club for local events.</p>`;
     const photos = ['marlin-leap', 'tuna-school', 'marlin-hooked', 'mahimahi', 'tuna-school-2', 'marlin-boatside'];
-    return `<div class="trip-grid" data-events="${which}">${list.map((e, i) => {
+    const carousel = variant === 'carousel';
+    const cards = `<div class="trip-grid${carousel ? ' trip-grid--carousel' : ''}" data-events="${which}"${carousel ? ' data-carousel-track tabindex="0" aria-label="Tournaments, scroll sideways for more"' : ''}>${list.map((e, i) => {
       const href = e.url || `${ctx.root}tournaments.html`;
       const badge = e.status === 'cancelled' ? '<span class="badge badge--cancelled">Cancelled</span>' : e.status === 'tbc' ? '<span class="badge badge--tbc">Dates TBC</span>' : '';
       return `<article class="trip-card" data-end="${e.end}">
@@ -321,6 +322,16 @@ const components = {
   </div>
 </article>`;
     }).join('')}</div>`;
+    if (!carousel) return cards;
+    return `<div class="carousel" data-carousel role="region" aria-roledescription="carousel" aria-label="${which === 'past' ? 'Past' : 'Upcoming'} tournaments and events">
+  ${cards}
+  <div class="carousel__controls" hidden>
+    <button type="button" class="carousel__btn" data-carousel-prev aria-label="Previous tournaments">${icon('arrow-left')}</button>
+    <div class="carousel__dots" data-carousel-dots></div>
+    <p class="carousel__count" data-carousel-count aria-live="polite"></p>
+    <button type="button" class="carousel__btn" data-carousel-next aria-label="Next tournaments">${icon('arrow-right')}</button>
+  </div>
+</div>`;
   },
 
   newsCards(ctx, limit = '99') {

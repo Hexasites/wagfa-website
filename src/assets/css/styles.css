@@ -323,6 +323,30 @@ main:focus { outline: none; }
 .trip-card__foot { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
 .trip-card__date { font-family: var(--font-serif); font-size: 1.45rem; color: var(--ink-900); line-height: 1; white-space: nowrap; }
 
+/* Home page tournament carousel: native swipe/scroll with snap; arrows, dots and keys added by main.js. */
+.carousel { position: relative; }
+.trip-grid--carousel { display: flex; gap: 1.25rem; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-behavior: smooth; scroll-padding-inline: 6px; scrollbar-width: none; padding: 6px 6px 14px; margin: -6px -6px 0; }
+.trip-grid--carousel::-webkit-scrollbar { display: none; }
+.trip-grid--carousel:focus-visible { outline-offset: 0; }
+.trip-grid--carousel > .trip-card { flex: 0 0 86%; scroll-snap-align: start; }
+@media (min-width: 640px) { .trip-grid--carousel > .trip-card { flex-basis: calc((100% - 1.25rem) / 2); } }
+@media (min-width: 1000px) { .trip-grid--carousel > .trip-card { flex-basis: calc((100% - 2.5rem) / 3); } }
+@media (prefers-reduced-motion: reduce) { .trip-grid--carousel { scroll-behavior: auto; } }
+.carousel__controls { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1.6rem; }
+.carousel__controls[hidden] { display: none; }
+.carousel__btn { display: inline-grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid var(--navy-900); border-radius: 50%; background: transparent; color: var(--navy-900); cursor: pointer; transition: background-color .25s, color .25s, opacity .25s; }
+.carousel__btn .icon { width: 1.1rem; height: 1.1rem; }
+.carousel__btn:hover:not(:disabled) { background: var(--navy-900); color: #fff; }
+.carousel__btn:disabled { opacity: .3; cursor: default; }
+.carousel__dots { display: flex; flex-wrap: wrap; justify-content: center; gap: .15rem; }
+.carousel__dot { width: 28px; height: 28px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; }
+.carousel__dot::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--line-2); transition: background-color .25s, transform .25s var(--ease); }
+.carousel__dot:hover::before { background: var(--blue-500); }
+.carousel__dot[aria-current="true"]::before { background: var(--gold-500); transform: scale(1.25); }
+.carousel__count { margin: 0; min-width: 5.5rem; text-align: center; font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-600); }
+@media (max-width: 639.98px) { .carousel__dots { display: none; } }
+@media (min-width: 640px) { .carousel__count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; min-width: 0; } }
+
 /* ---------- Member club strip (template logo strip) ---------- */
 .club-strip { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6rem 2rem; grid-template-columns: repeat(2, 1fr); align-items: center; }
 @media (min-width: 700px) { .club-strip { grid-template-columns: repeat(3, 1fr); } }
