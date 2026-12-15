@@ -87,7 +87,10 @@
     "start": "2027-07-29",
     "end": "2027-08-01",
     "url": "https://broomefishingclub.com/broome-billfish-classic",
-    "summary": "Broome Fishing Club's annual billfish tournament, targeting marlin and sailfish, with social events and prizes. Fish the whole Classic or just Fatty's Day, the memorial shotgun-start day."
+    "summary": "Broome Fishing Club's annual billfish tournament, targeting marlin and sailfish, with social events and prizes. Fish the whole Classic or just Fatty's Day, the memorial shotgun-start day.",
+    "promo": "events/broome-billfish-classic.jpg",
+    "promoBg": "#0b1d3a",
+    "promoAlt": "Team Merciless with the Broome Billfish Classic and Fatty Clegg Memorial trophies"
   },
   {
     "name": "Dampier Classic",
@@ -110,7 +113,10 @@
     "start": "2027-09-11",
     "end": "2027-09-12",
     "url": "https://broomefishingclub.com/broome-marlin-cup",
-    "summary": "Two days of team fishing targeting marlin only, run to learn more about the marlin fishery off Broome. Anglers are encouraged to share information on the fish they tag and release."
+    "summary": "Two days of team fishing targeting marlin only, run to learn more about the marlin fishery off Broome. Anglers are encouraged to share information on the fish they tag and release.",
+    "promo": "events/broome-marlin-cup.jpg",
+    "promoBg": "#0b3c8c",
+    "promoAlt": "Marlin on a lure underwater off Broome"
   },
   {
     "name": "Clash in the Canyon — Presentation Night",
