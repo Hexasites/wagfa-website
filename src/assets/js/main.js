@@ -123,7 +123,9 @@
     restart();
   });
 
-  /* Tournament carousel: swipe or scroll natively; arrows, dots and arrow keys page through the cards. */
+  /* Tournament carousel: swipe or scroll natively; arrows, dots and arrow keys page through the cards.
+     Auto-scrolls every 6s (loops back to the start); pauses on hover, focus, off-screen or a hidden tab,
+     stops for good once a visitor swipes or uses a control, has a pause/play button, and never runs with reduced motion. */
   document.querySelectorAll('[data-carousel]').forEach((carousel) => {
     const track = carousel.querySelector('[data-carousel-track]');
     const controls = carousel.querySelector('.carousel__controls');
@@ -166,10 +168,36 @@
       }
       update();
     };
+    const playBtn = carousel.querySelector('[data-carousel-play]');
+    let autoTimer = null, stopped = reduceMotion, hovering = false, focused = false, onScreen = true;
+    const setPlayState = () => {
+      if (!playBtn) return;
+      playBtn.setAttribute('aria-pressed', String(stopped));
+      playBtn.setAttribute('aria-label', stopped ? 'Start automatic scrolling' : 'Pause automatic scrolling');
+    };
+    const tickAuto = () => {
+      if (stopped || hovering || focused || !onScreen || document.hidden || pages < 2) return;
+      goTo(page >= pages - 1 ? 0 : page + 1);
+    };
+    const startAuto = () => { clearInterval(autoTimer); if (!stopped) autoTimer = setInterval(tickAuto, 6000); setPlayState(); };
+    const stopAuto = () => { stopped = true; clearInterval(autoTimer); setPlayState(); };
+    if (playBtn) {
+      playBtn.hidden = reduceMotion;
+      playBtn.addEventListener('click', () => { if (stopped) { stopped = false; startAuto(); } else stopAuto(); });
+    }
+    carousel.addEventListener('mouseenter', () => { hovering = true; });
+    carousel.addEventListener('mouseleave', () => { hovering = false; });
+    carousel.addEventListener('focusin', (e) => { focused = e.target !== playBtn; });
+    carousel.addEventListener('focusout', () => { focused = false; });
+    track.addEventListener('pointerdown', stopAuto);
+    track.addEventListener('wheel', (e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) stopAuto(); }, { passive: true });
+    [prev, next, dotsBox].forEach((el) => el.addEventListener('click', stopAuto));
+    if ('IntersectionObserver' in window) new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; }, { threshold: 0.3 }).observe(carousel);
     prev.addEventListener('click', () => goTo(page - 1));
     next.addEventListener('click', () => goTo(page + 1));
     track.addEventListener('keydown', (e) => {
       if (e.target !== track) return;
+      if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(e.key)) stopAuto();
       if (e.key === 'ArrowRight') { e.preventDefault(); goTo(page + 1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); goTo(page - 1); }
       else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
@@ -180,6 +208,7 @@
     let resizeTimer;
     window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(setup, 150); });
     setup();
+    startAuto();
   });
 
   /* Contact form: compose an email in the visitor's mail app. */

@@ -330,6 +330,7 @@ const components = {
     <div class="carousel__dots" data-carousel-dots></div>
     <p class="carousel__count" data-carousel-count aria-live="polite"></p>
     <button type="button" class="carousel__btn" data-carousel-next aria-label="Next tournaments">${icon('arrow-right')}</button>
+    <button type="button" class="carousel__btn carousel__btn--play" data-carousel-play aria-label="Pause automatic scrolling" hidden>${icon('pause', 'carousel__icon-pause')}${icon('play', 'carousel__icon-play')}</button>
   </div>
 </div>`;
   },
