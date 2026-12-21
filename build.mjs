@@ -89,11 +89,26 @@ const mediaPath = (v, prefix) => (v ? String(v).replace(/^\/+/, '').replace(pref
 
 function loadData() {
   const site = readJSON('site.json');
-  const records = readJSON('records.json');
-  const rows = records.rows.map((r) => ({
-    species: records.species[r[0]], category: records.categories[r[1]], environment: records.environments[r[2]],
-    line: r[3], first: r[4], surname: r[5], weight: r[6], location: r[7], date: r[8],
+  const gfaa = readJSON('records.json');
+  const gfaaRows = gfaa.rows.map((r) => ({
+    species: gfaa.species[r[0]], category: gfaa.categories[r[1]], environment: gfaa.environments[r[2]],
+    line: r[3], first: r[4], surname: r[5], weight: r[6], location: r[7], date: r[8], note: '',
   }));
+  // Records WAGFA keeps for species that are not GFAA record species (src/data/wagfa-records.json), merged into the same table with a note.
+  const wagfaRows = (fs.existsSync(path.join(SRC, 'data', 'wagfa-records.json')) ? readJSON('wagfa-records.json') : []).map((r) => {
+    const names = String(r.angler || '').trim().split(/\s+/);
+    const surname = names.length > 1 ? names.pop() : '';
+    return { species: r.species, category: r.category, environment: r.environment || 'Saltwater', line: r.lineClassKg, first: names.join(' '), surname, weight: r.weightKg ?? null, location: r.location || '', date: r.date, note: 'WAGFA only' };
+  });
+  const rows = [...gfaaRows, ...wagfaRows];
+  // Compact client-side copy in the records.json format; a row gets a 10th value only when it has a note.
+  const species = [...new Set(rows.map((r) => r.species))].sort((a, b) => a.localeCompare(b));
+  const categories = [...gfaa.categories, ...new Set(wagfaRows.map((r) => r.category).filter((c) => !gfaa.categories.includes(c)))];
+  const environments = [...gfaa.environments, ...new Set(wagfaRows.map((r) => r.environment).filter((e) => !gfaa.environments.includes(e)))];
+  const records = {
+    ...gfaa, species, categories, environments, fields: [...gfaa.fields, 'note'],
+    rows: rows.map((r) => { const a = [species.indexOf(r.species), categories.indexOf(r.category), environments.indexOf(r.environment), r.line, r.first, r.surname, r.weight, r.location, r.date]; if (r.note) a.push(r.note); return a; }),
+  };
   const events = readJSON('events.json').map((e) => ({ ...e, promo: mediaPath(e.promo, /^assets\/img\//), end: e.end || e.start }));
   const upcoming = events.filter((e) => parseISO(e.end) >= TODAY).sort((a, b) => a.start.localeCompare(b.start));
   const past = events.filter((e) => parseISO(e.end) < TODAY).sort((a, b) => b.start.localeCompare(a.start));
@@ -104,14 +119,8 @@ function loadData() {
     if (!available) warn(`Document not yet uploaded: src/files/${d.file}  (${d.title})`);
     return { ...d, available };
   });
-  // Records kept by WAGFA for species that are not GFAA record species, so they are not in records.json.
-  const catOrder = (c) => { const i = records.categories.indexOf(c); return i < 0 ? 99 : i; };
-  const envOrder = (e) => { const i = records.environments.indexOf(e); return i < 0 ? 99 : i; };
-  const wagfaRows = (fs.existsSync(path.join(SRC, 'data', 'wagfa-records.json')) ? readJSON('wagfa-records.json') : [])
-    .map((r) => ({ species: r.species, category: r.category, environment: r.environment || 'Saltwater', line: r.lineClassKg, angler: r.angler, weight: r.weightKg ?? null, location: r.location || '', date: r.date }))
-    .sort((a, b) => a.species.localeCompare(b.species) || catOrder(a.category) - catOrder(b.category) || envOrder(a.environment) - envOrder(b.environment) || a.line - b.line);
   return {
-    site, records, rows, wagfaRows, events, upcoming, past, news, documents,
+    site, records, rows, events, upcoming, past, news, documents,
     clubs: readJSON('clubs.json').map((c) => ({ ...c, logo: mediaPath(c.logo, /^assets\/img\//) })), committee: readJSON('committee.json'), photos: readJSON('photos.json'),
     stats: {
       clubs: readJSON('clubs.json').length,
@@ -240,30 +249,6 @@ const components = {
     return '';
   },
   recordsAsAt: (ctx) => fmtDate(ctx.records.asAt),
-  // WAGFA-only records (src/data/wagfa-records.json), drawn as a fixed table in the same style as the GFAA records explorer.
-  wagfaRecordsTable(ctx) {
-    if (!ctx.wagfaRows.length) return '<p class="empty-note">No WAGFA-only records are listed at the moment.</p>';
-    return `<div class="table-wrap">
-  <table class="table records-table">
-    <caption class="visually-hidden">WAGFA records for species that are not GFAA record species</caption>
-    <thead>
-      <tr><th scope="col">Species</th><th scope="col">Category</th><th scope="col" class="num">Line</th><th scope="col" class="num">Weight</th><th scope="col">Angler</th><th scope="col">Location</th><th scope="col" class="num">Date</th><th scope="col">Environment</th></tr>
-    </thead>
-    <tbody>${ctx.wagfaRows.map((r) => `
-      <tr>
-        <td class="species" data-label="Species">${esc(r.species)}</td>
-        <td data-label="Category"><span class="badge ${CAT_CLASS(r.category)}">${esc(r.category)}</span></td>
-        <td class="num" data-label="Line class">${r.line} kg</td>
-        <td class="num weight" data-label="Weight">${kg(r.weight)} kg</td>
-        <td data-label="Angler">${esc(r.angler)}</td>
-        <td data-label="Location">${esc(r.location)}</td>
-        <td class="num" data-label="Date"><time datetime="${esc(r.date)}">${fmtDate(r.date, true)}</time></td>
-        <td class="env" data-label="Environment">${esc(r.environment)}</td>
-      </tr>`).join('')}
-    </tbody>
-  </table>
-</div>`;
-  },
 
   events(ctx, which = 'upcoming', limit = '99', variant = '') {
     const list = (which === 'past' ? ctx.past : ctx.upcoming).slice(0, +limit);
@@ -532,9 +517,9 @@ function build() {
   fs.mkdirSync(path.join(OUT, 'files'), { recursive: true });
 
   // Client-side records data (compact) and a full CSV download.
-  fs.writeFileSync(path.join(OUT, 'assets', 'js', 'records-data.js'), `/* Generated by build.mjs from src/data/records.json — do not edit. */\nwindow.WAGFA_RECORDS=${JSON.stringify(data.records)};\n`);
-  const header = ['Species', 'Category', 'Environment', 'Line class (kg)', 'First name', 'Surname', 'Weight (kg)', 'Location', 'Date'];
-  const csv = [header, ...data.rows.map((r) => [r.species, r.category, r.environment, r.line, r.first, r.surname, r.weight ?? '', r.location, r.date])].map((row) => row.map(csvCell).join(',')).join('\r\n');
+  fs.writeFileSync(path.join(OUT, 'assets', 'js', 'records-data.js'), `/* Generated by build.mjs from src/data/records.json and wagfa-records.json — do not edit. */\nwindow.WAGFA_RECORDS=${JSON.stringify(data.records)};\n`);
+  const header = ['Species', 'Category', 'Environment', 'Line class (kg)', 'First name', 'Surname', 'Weight (kg)', 'Location', 'Date', 'Note'];
+  const csv = [header, ...data.rows.map((r) => [r.species, r.category, r.environment, r.line, r.first, r.surname, r.weight ?? '', r.location, r.date, r.note])].map((row) => row.map(csvCell).join(',')).join('\r\n');
   fs.writeFileSync(path.join(OUT, 'files', 'wa-state-records.csv'), '﻿' + csv);
 
   // Sitemap and robots.

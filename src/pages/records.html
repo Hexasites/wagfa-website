@@ -72,7 +72,7 @@
         <table class="table records-table">
           <caption class="visually-hidden">Western Australian State game fishing records</caption>
           <thead>
-            <tr><th scope="col">Species</th><th scope="col">Category</th><th scope="col" class="num">Line</th><th scope="col" class="num">Weight</th><th scope="col">Angler</th><th scope="col">Location</th><th scope="col" class="num">Date</th><th scope="col">Environment</th></tr>
+            <tr><th scope="col">Species</th><th scope="col">Category</th><th scope="col" class="num">Line</th><th scope="col" class="num">Weight</th><th scope="col">Angler</th><th scope="col">Location</th><th scope="col" class="num">Date</th><th scope="col">Environment</th><th scope="col">Note</th></tr>
           </thead>
           <tbody id="rf-body"></tbody>
         </table>
@@ -85,16 +85,6 @@
       <div class="show-more"><button class="btn btn--navy" type="button" id="rf-more" hidden>Show more</button></div>
       <p class="records-meta">{{@icon info icon--sm}}Juniors have not turned 16; Small Fry have not turned 11. Records as at {{@recordsAsAt}}. Source: <a href="{{records.sourceUrl}}" target="_blank" rel="noopener">GFAA records database</a> (Western Australia). Records are confirmed by the WAGFA State Recorder; if you think a record is missing or wrong, contact <a href="mailto:{{site.recorderEmail}}">{{site.recorderEmail}}</a>.</p>
     </div>
-  </div>
-</section>
-
-<section class="section" id="wagfa-records">
-  <div class="container">
-    <p class="eyebrow">Kept by WAGFA</p>
-    <h2 class="section-title">WAGFA records</h2>
-    <p class="records-intro">WAGFA keeps records for some species that are not GFAA record species, such as Bludger trevally. They are not in the GFAA database above, so they are listed here.</p>
-    {{@wagfaRecordsTable}}
-    <p class="records-meta">{{@icon info icon--sm}}These are WAGFA records, not GFAA records, and are not included in the search or CSV download above. Juniors have not turned 16; Small Fry have not turned 11. Records are confirmed by the WAGFA State Recorder; if you think a record is missing or wrong, contact <a href="mailto:{{site.recorderEmail}}">{{site.recorderEmail}}</a>.</p>
   </div>
 </section>
 

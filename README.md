@@ -67,7 +67,7 @@ All content lives in `src/data/`. Edit the JSON and rebuild.
 | `committee.json` | Management Committee names, roles and emails, plus the note shown under them |
 | `documents.json` | Downloads. Add the file to `src/files/` with the same `file` name. Until it exists the site shows "To be uploaded". |
 | `records.json` | The WA State records (compact format, see below) |
-| `wagfa-records.json` | WAGFA-only records for species that are not GFAA record species (e.g. Bludger trevally), shown in their own table on the Records page below the GFAA records. Fields: `species`, `category`, `environment`, `lineClassKg`, `angler`, `weightKg`, `location`, `date` (YYYY-MM-DD). |
+| `wagfa-records.json` | Records WAGFA keeps for species that are not GFAA record species (e.g. Bludger trevally). The build adds them to the records table and CSV with the note "WAGFA only". Fields: `species`, `category`, `environment`, `lineClassKg`, `angler`, `weightKg`, `location`, `date` (YYYY-MM-DD). |
 | `photos.json` | Photo credits shown on the Credits page. The build works out which pages use each photo. |
 
 ### Pages

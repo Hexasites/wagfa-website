@@ -14,9 +14,9 @@
   const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 
   const rows = data.rows.map((r) => {
-    const rec = { species: data.species[r[0]], category: data.categories[r[1]], environment: data.environments[r[2]], line: r[3], first: r[4], surname: r[5], weight: r[6], location: r[7], date: r[8] };
+    const rec = { species: data.species[r[0]], category: data.categories[r[1]], environment: data.environments[r[2]], line: r[3], first: r[4], surname: r[5], weight: r[6], location: r[7], date: r[8], note: r[9] || '' };
     rec.angler = [rec.first, rec.surname].filter(Boolean).join(' ');
-    rec.haystack = `${rec.species} ${rec.angler} ${rec.location}`.toLowerCase();
+    rec.haystack = `${rec.species} ${rec.angler} ${rec.location} ${rec.note}`.toLowerCase();
     return rec;
   });
 
@@ -67,6 +67,7 @@
   <td data-label="Location">${esc(r.location)}</td>
   <td class="num" data-label="Date"><time datetime="${r.date}">${fmtDate(r.date)}</time></td>
   <td class="env" data-label="Environment">${esc(r.environment)}</td>
+  <td class="note" data-label="Note">${esc(r.note)}</td>
 </tr>`).join('');
     const total = rows.length.toLocaleString('en-AU');
     el.count.textContent = current.length === rows.length ? `Showing all ${total} records` : `${current.length.toLocaleString('en-AU')} of ${total} records match`;
@@ -88,8 +89,8 @@
 
   function downloadCsv() {
     const cell = (v) => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
-    const lines = [['Species', 'Category', 'Environment', 'Line class (kg)', 'First name', 'Surname', 'Weight (kg)', 'Location', 'Date']]
-      .concat(current.map((r) => [r.species, r.category, r.environment, r.line, r.first, r.surname, r.weight ?? '', r.location, r.date]))
+    const lines = [['Species', 'Category', 'Environment', 'Line class (kg)', 'First name', 'Surname', 'Weight (kg)', 'Location', 'Date', 'Note']]
+      .concat(current.map((r) => [r.species, r.category, r.environment, r.line, r.first, r.surname, r.weight ?? '', r.location, r.date, r.note]))
       .map((row) => row.map(cell).join(','));
     const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a');

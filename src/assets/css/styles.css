@@ -741,12 +741,12 @@ a.doc__link:hover .doc__title { color: var(--blue-500); }
 .records-table .species { font-family: var(--font-serif); font-size: 1.08rem; color: var(--ink-900); }
 .records-table .weight { font-family: var(--font-serif); font-size: 1.08rem; color: var(--blue-500); }
 .records-table .env { color: var(--ink-400); font-size: .82rem; }
+.records-table .note { color: var(--ink-600); font-size: .82rem; white-space: nowrap; }
 .results-empty { display: grid; justify-items: center; gap: .5rem; padding: 3rem 1rem; text-align: center; }
 .results-empty .icon { width: 3rem; height: 3rem; color: var(--gold-500); }
 .results-empty[hidden] { display: none; }
 .show-more { display: flex; justify-content: center; margin-top: 2rem; }
 .records-meta { margin: 1.75rem 0 0; font-size: .85rem; color: var(--ink-400); max-width: 60rem; }
-.records-intro { max-width: 60rem; margin: 0 0 1.75rem; }
 @media (max-width: 900px) {
   .records-table thead { display: none; }
   .records-table, .records-table tbody, .records-table td { display: block; width: 100%; }
@@ -763,6 +763,8 @@ a.doc__link:hover .doc__title { color: var(--blue-500); }
   .records-table td:nth-child(6) { grid-area: loc; }
   .records-table td:nth-child(7) { grid-area: date; text-align: right; }
   .records-table td:nth-child(8) { grid-area: env; text-align: right; }
+  .records-table td:nth-child(9) { grid-column: 1 / -1; }
+  .records-table td:nth-child(9):empty { display: none; }
 }
 @media (min-width: 600px) and (max-width: 900px) {
   /* Two cards per row on tablets. */
