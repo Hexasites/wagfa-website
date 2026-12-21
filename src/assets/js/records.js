@@ -70,9 +70,10 @@
 </tr>`).join('');
     const total = rows.length.toLocaleString('en-AU');
     el.count.textContent = current.length === rows.length ? `Showing all ${total} records` : `${current.length.toLocaleString('en-AU')} of ${total} records match`;
-    const remaining = current.length - shown;
-    el.more.hidden = remaining <= 0;
-    el.more.textContent = `Show ${Math.min(PAGE, remaining)} more (${remaining} remaining)`;
+    // Count only the filtered results still to show; hide the button when there are none.
+    const remaining = Math.max(0, current.length - Math.min(shown, current.length));
+    el.more.hidden = remaining === 0;
+    if (remaining) el.more.textContent = `Show ${Math.min(PAGE, remaining)} more (${remaining.toLocaleString('en-AU')} remaining)`;
     el.empty.hidden = current.length > 0;
     el.csv.disabled = current.length === 0;
   }

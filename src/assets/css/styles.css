@@ -110,6 +110,7 @@ main:focus { outline: none; }
 
 /* ---------- Buttons (pills) ---------- */
 .btn { --bg: var(--blue-700); --fg: #fff; --bd: var(--bg); display: inline-flex; align-items: center; justify-content: center; gap: .6rem; padding: 1.05rem 2rem; border: 1px solid var(--bd); border-radius: 999px; background: var(--bg); color: var(--fg); font-family: var(--font-sans); font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; line-height: 1.2; cursor: pointer; white-space: nowrap; transition: background-color .25s, color .25s, border-color .25s, transform .25s var(--ease); }
+.btn[hidden] { display: none; } /* .btn's display would otherwise override the hidden attribute */
 .btn:hover { --bg: var(--navy-900); --bd: var(--navy-900); color: var(--fg); transform: translateY(-1px); }
 .btn .icon { width: 1rem; height: 1rem; }
 .btn--navy { --bg: var(--navy-900); }
