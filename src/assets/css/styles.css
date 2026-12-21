@@ -745,6 +745,7 @@ a.doc__link:hover .doc__title { color: var(--blue-500); }
 .results-empty[hidden] { display: none; }
 .show-more { display: flex; justify-content: center; margin-top: 2rem; }
 .records-meta { margin: 1.75rem 0 0; font-size: .85rem; color: var(--ink-400); max-width: 60rem; }
+.records-intro { max-width: 60rem; margin: 0 0 1.75rem; }
 @media (max-width: 900px) {
   .records-table thead { display: none; }
   .records-table, .records-table tbody, .records-table td { display: block; width: 100%; }

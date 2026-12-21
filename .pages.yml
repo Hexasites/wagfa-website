@@ -147,6 +147,28 @@ content:
           - { name: email, type: string, list: true }
       - { name: note, type: string }
 
+  - name: wagfaRecords
+    label: WAGFA-only records
+    icon: Award01
+    type: file
+    path: src/data/wagfa-records.json
+    list: true
+    fields:
+      - { name: species, type: string, required: true, description: "Written like the GFAA list, e.g. Trevally, Bludger" }
+      - name: category
+        type: select
+        required: true
+        options: { values: [Male, Female, Junior Male, Junior Female, Small Fry Male, Small Fry Female] }
+      - name: environment
+        type: select
+        required: true
+        options: { values: [Saltwater, Saltwater Land-Based, Saltwater Fly, Freshwater, Freshwater Fly] }
+      - { name: lineClassKg, label: Line class (kg), type: number, required: true }
+      - { name: angler, type: string, required: true }
+      - { name: weightKg, label: Weight (kg), type: number, required: true }
+      - { name: location, type: string }
+      - { name: date, type: date, required: true, options: { format: yyyy-MM-dd } }
+
   - name: documents
     label: Downloads
     icon: Folder01

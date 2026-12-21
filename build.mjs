@@ -104,8 +104,14 @@ function loadData() {
     if (!available) warn(`Document not yet uploaded: src/files/${d.file}  (${d.title})`);
     return { ...d, available };
   });
+  // Records kept by WAGFA for species that are not GFAA record species, so they are not in records.json.
+  const catOrder = (c) => { const i = records.categories.indexOf(c); return i < 0 ? 99 : i; };
+  const envOrder = (e) => { const i = records.environments.indexOf(e); return i < 0 ? 99 : i; };
+  const wagfaRows = (fs.existsSync(path.join(SRC, 'data', 'wagfa-records.json')) ? readJSON('wagfa-records.json') : [])
+    .map((r) => ({ species: r.species, category: r.category, environment: r.environment || 'Saltwater', line: r.lineClassKg, angler: r.angler, weight: r.weightKg ?? null, location: r.location || '', date: r.date }))
+    .sort((a, b) => a.species.localeCompare(b.species) || catOrder(a.category) - catOrder(b.category) || envOrder(a.environment) - envOrder(b.environment) || a.line - b.line);
   return {
-    site, records, rows, events, upcoming, past, news, documents,
+    site, records, rows, wagfaRows, events, upcoming, past, news, documents,
     clubs: readJSON('clubs.json').map((c) => ({ ...c, logo: mediaPath(c.logo, /^assets\/img\//) })), committee: readJSON('committee.json'), photos: readJSON('photos.json'),
     stats: {
       clubs: readJSON('clubs.json').length,
@@ -234,6 +240,30 @@ const components = {
     return '';
   },
   recordsAsAt: (ctx) => fmtDate(ctx.records.asAt),
+  // WAGFA-only records (src/data/wagfa-records.json), drawn as a fixed table in the same style as the GFAA records explorer.
+  wagfaRecordsTable(ctx) {
+    if (!ctx.wagfaRows.length) return '<p class="empty-note">No WAGFA-only records are listed at the moment.</p>';
+    return `<div class="table-wrap">
+  <table class="table records-table">
+    <caption class="visually-hidden">WAGFA records for species that are not GFAA record species</caption>
+    <thead>
+      <tr><th scope="col">Species</th><th scope="col">Category</th><th scope="col" class="num">Line</th><th scope="col" class="num">Weight</th><th scope="col">Angler</th><th scope="col">Location</th><th scope="col" class="num">Date</th><th scope="col">Environment</th></tr>
+    </thead>
+    <tbody>${ctx.wagfaRows.map((r) => `
+      <tr>
+        <td class="species" data-label="Species">${esc(r.species)}</td>
+        <td data-label="Category"><span class="badge ${CAT_CLASS(r.category)}">${esc(r.category)}</span></td>
+        <td class="num" data-label="Line class">${r.line} kg</td>
+        <td class="num weight" data-label="Weight">${kg(r.weight)} kg</td>
+        <td data-label="Angler">${esc(r.angler)}</td>
+        <td data-label="Location">${esc(r.location)}</td>
+        <td class="num" data-label="Date"><time datetime="${esc(r.date)}">${fmtDate(r.date, true)}</time></td>
+        <td class="env" data-label="Environment">${esc(r.environment)}</td>
+      </tr>`).join('')}
+    </tbody>
+  </table>
+</div>`;
+  },
 
   events(ctx, which = 'upcoming', limit = '99', variant = '') {
     const list = (which === 'past' ? ctx.past : ctx.upcoming).slice(0, +limit);
